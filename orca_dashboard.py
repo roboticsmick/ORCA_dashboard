@@ -28,10 +28,18 @@ import threading
 import time
 from pathlib import Path
 
+import math
+import random
+
 import yaml
-import rclpy
-from rclpy.node import Node
-from std_msgs.msg import String
+
+try:
+    import rclpy
+    from rclpy.node import Node
+    from std_msgs.msg import String
+    _HAS_ROS2 = True
+except ImportError:
+    _HAS_ROS2 = False
 
 
 # ---------------------------------------------------------------------------
@@ -272,12 +280,26 @@ def _draw(scr, cfg, state, lock):
     scr.nodelay(True)
     curses.start_color()
     curses.use_default_colors()
-    curses.init_pair(1, curses.COLOR_CYAN,    -1)
-    curses.init_pair(2, curses.COLOR_GREEN,   -1)
-    curses.init_pair(3, curses.COLOR_YELLOW,  -1)
-    curses.init_pair(4, curses.COLOR_RED,     -1)
-    curses.init_pair(5, curses.COLOR_WHITE,   -1)
-    curses.init_pair(6, curses.COLOR_MAGENTA, -1)
+
+    # Custom brand colours: #ff0083 (hot pink) and #520e7d (deep purple).
+    # curses init_color uses 0-1000 range.
+    C_PINK_IDX   = 8
+    C_PURPLE_IDX = 9
+    if curses.can_change_color() and curses.COLORS >= 16:
+        curses.init_color(C_PINK_IDX,   1000,    0,  514)  # #ff0083
+        curses.init_color(C_PURPLE_IDX,  321,   55,  490)  # #520e7d
+        PINK   = C_PINK_IDX
+        PURPLE = C_PURPLE_IDX
+    else:
+        PINK   = curses.COLOR_MAGENTA
+        PURPLE = curses.COLOR_CYAN
+
+    curses.init_pair(1, PINK,                -1)  # ASCII art / header
+    curses.init_pair(2, curses.COLOR_GREEN,  -1)  # OK
+    curses.init_pair(3, curses.COLOR_YELLOW, -1)  # WARN
+    curses.init_pair(4, curses.COLOR_RED,    -1)  # ERR
+    curses.init_pair(5, PURPLE,              -1)  # labels / text
+    curses.init_pair(6, PINK,                -1)  # section frames
 
     C_HDR = curses.color_pair(1) | curses.A_BOLD
     C_OK  = curses.color_pair(2)
@@ -411,6 +433,49 @@ def _draw(scr, cfg, state, lock):
 
 
 # ---------------------------------------------------------------------------
+# Demo mode — fake data, no ROS2 required
+# ---------------------------------------------------------------------------
+
+def _demo_thread(topic_defs, state, lock, stop_event):
+    """Populate state with plausible fake sensor data every second."""
+    t0 = time.time()
+    while not stop_event.is_set():
+        now = time.time()
+        t   = now - t0
+        with lock:
+            for tdef in topic_defs:
+                key = tdef["key"]
+                # Generate a small dict of fake numeric fields
+                data = {
+                    "value":       round(10.0 + 5.0 * math.sin(t * 0.3 + hash(key) % 10), 2),
+                    "temperature": round(25.0 + 3.0 * math.sin(t * 0.1), 1),
+                    "voltage":     round(12.4 + 0.4 * math.sin(t * 0.2), 2),
+                    "current":     round(abs(2.0 + random.gauss(0, 0.2)), 2),
+                    "status":      "OK",
+                    "mode":        random.choice(["AUTO", "MANUAL"]),
+                    "speed_rpm":   round(1200 + 200 * math.sin(t * 0.5), 0),
+                    "thrust":      round(50 + 20 * math.sin(t * 0.4 + hash(key) % 5), 1),
+                    "lat":         -27.4698 + 0.0001 * math.sin(t * 0.05),
+                    "lon":         153.0251 + 0.0001 * math.cos(t * 0.05),
+                    "heading":     round((t * 5) % 360, 1),
+                    "speed":       round(1.5 + 0.5 * math.sin(t * 0.3), 2),
+                    "hdop":        round(0.8 + 0.2 * abs(math.sin(t * 0.1)), 2),
+                    "satellites":  int(9 + 3 * abs(math.sin(t * 0.02))),
+                }
+                state["data"][key] = data
+                state["last_update"][key] = time.monotonic()
+                state["hz"].setdefault(key, collections.deque(maxlen=20)).append(now)
+            state["node_list"] = [
+                "/orca/thruster_controller",
+                "/orca/nav_node",
+                "/orca/battery_monitor",
+                "/orca/heartbeat_node",
+                "/orca/mission_control",
+            ]
+        stop_event.wait(1.0)
+
+
+# ---------------------------------------------------------------------------
 # Entry point
 # ---------------------------------------------------------------------------
 
@@ -423,12 +488,36 @@ def main():
         default=str(Path(__file__).parent / "config.yaml"),
         help="YAML config file (default: config.yaml beside this script)",
     )
+    parser.add_argument(
+        "--demo", action="store_true",
+        help="Run with simulated data — no ROS2 required",
+    )
     args = parser.parse_args()
-    cfg = load_config(args.config)
+
+    config_path = args.config
+    if not Path(config_path).exists():
+        config_path = str(Path(__file__).parent / "configs" / "orca_asv.yaml")
+    cfg = load_config(config_path)
 
     topic_defs = cfg.get("topics", [])
     state = {"data": {}, "last_update": {}, "hz": {}, "node_list": []}
     lock  = threading.Lock()
+    stop_event = threading.Event()
+
+    if args.demo:
+        demo_t = threading.Thread(
+            target=_demo_thread, args=(topic_defs, state, lock, stop_event), daemon=True
+        )
+        demo_t.start()
+        try:
+            curses.wrapper(lambda scr: _draw(scr, cfg, state, lock))
+        finally:
+            stop_event.set()
+        return
+
+    if not _HAS_ROS2:
+        print("rclpy not found — run with --demo for a live preview without ROS2.")
+        return
 
     rclpy.init()
     node     = DashboardNode(topic_defs, state, lock)
@@ -438,7 +527,6 @@ def main():
     spin_thread = threading.Thread(target=executor.spin, daemon=True)
     spin_thread.start()
 
-    stop_event  = threading.Event()
     node_thread = threading.Thread(
         target=_refresh_nodes, args=(state, lock, stop_event), daemon=True
     )

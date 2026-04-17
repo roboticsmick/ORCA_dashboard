@@ -5,41 +5,7 @@ data, message rates, and node status in a split-panel curses interface — simil
 to `btop` but for your robot. No code changes needed to adapt it to a new
 platform: everything is defined in a YAML config file.
 
-Built from experience monitoring the ATLAS UGV and ORCA ASV platforms at
-[QUT SAEF](https://research.qut.edu.au/saef/).
-
----
-
-## What it looks like
-
-```text
-╔══════════════════════════════════════════════════════════════════════════════╗
-║  ORCA ASV  —  Open Research Control Architecture                           ║
-║  Host: m2                   ROS Domain: 0    Up: 00h05m32s   2025-04-17   ║
-╠══════════════════╦═══════════════════════════════════════════════════════════╣
-║ ── THRUSTERS     ║ ── GPS / NAV                                            ║
-║   Port throttle: 24.3 %    ║   Latitude:   -27.4975123°                   ║
-║   Port current:   3.1 A    ║   Longitude:  +153.013456°                   ║
-║   Stbd throttle: 22.7 %    ║   Heading:      182.34°                      ║
-║                             ║   Fix type:   3  (3D FIX)                   ║
-║ ── BATTERY        ║   Satellites:  12                                      ║
-║   Voltage:       14.8 V    ║   Speed:        0.423 m/s                    ║
-║   Current:        8.2 A    ╠══════════════════════════════════════════════╣
-║   Power:        121.4 W    ║ ── HEARTBEAT                                 ║
-╠══════════════════╬══════════════════════════════════════════════════════════╣
-║ ── ROS2 NODES    ║ ── TOPIC Hz                                            ║
-║   /orca_control  ║   /orca/thruster/port          10.0 Hz                ║
-║   /gps_node      ║   /orca/nav/position            5.0 Hz                ║
-╚══════════════════╩══════════════════════════════════════════════════════════╝
-  q=quit  |  Ctrl+A D = detach  |  screen -r orca-dashboard = reattach
-```
-
-### Colour coding
-
-- Green — data current, values within normal range
-- Yellow — data stale (>3s) or value approaching threshold
-- Red — data lost (>10s) or value exceeded threshold
-- Bold red — fault/error condition (e.g. motor fault flags)
+![ORCA ROS2 Dashboard](assets/orca_dashboard_demo.png)
 
 ---
 
