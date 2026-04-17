@@ -1,0 +1,240 @@
+# =============================================================================
+# ORCA ENGINEER — ASV Dashboard Config
+#
+# Robot: 2-thruster ASV (port + starboard ESC-driven thrusters)
+# Edit this file to match your topic names and field structure.
+# =============================================================================
+
+robot:
+  name: "ORCA ENGINEER"
+  subtitle: "Open Research Control Architecture  —  QUT SAEF"
+  ascii_art:
+    - " \u2591\u2591\u2591\u2591\u2591\u2591  \u2591\u2591\u2591\u2591\u2591\u2591   \u2591\u2591\u2591\u2591\u2591\u2591  \u2591\u2591\u2591\u2591\u2591      \u2591\u2591\u2591\u2591\u2591\u2591\u2591 \u2591\u2591\u2591    \u2591\u2591  \u2591\u2591\u2591\u2591\u2591\u2591  \u2591\u2591 \u2591\u2591\u2591    \u2591\u2591 \u2591\u2591\u2591\u2591\u2591\u2591\u2591 \u2591\u2591\u2591\u2591\u2591\u2591\u2591 \u2591\u2591\u2591\u2591\u2591\u2591  "
+    - "\u2592\u2592    \u2592\u2592 \u2592\u2592   \u2592\u2592 \u2592\u2592      \u2592\u2592   \u2592\u2592     \u2592\u2592      \u2592\u2592\u2592\u2592   \u2592\u2592 \u2592\u2592       \u2592\u2592 \u2592\u2592\u2592\u2592   \u2592\u2592 \u2592\u2592      \u2592\u2592      \u2592\u2592   \u2592\u2592 "
+    - "\u2592\u2592    \u2592\u2592 \u2592\u2592\u2592\u2592\u2592\u2592  \u2592\u2592      \u2592\u2592\u2592\u2592\u2592\u2592\u2592     \u2592\u2592\u2592\u2592\u2592   \u2592\u2592 \u2592\u2592  \u2592\u2592 \u2592\u2592   \u2592\u2592\u2592 \u2592\u2592 \u2592\u2592 \u2592\u2592  \u2592\u2592 \u2592\u2592\u2592\u2592\u2592   \u2592\u2592\u2592\u2592\u2592   \u2592\u2592\u2592\u2592\u2592\u2592  "
+    - "\u2593\u2593    \u2593\u2593 \u2593\u2593   \u2593\u2593 \u2593\u2593      \u2593\u2593   \u2593\u2593     \u2593\u2593      \u2593\u2593  \u2593\u2593 \u2593\u2593 \u2593\u2593    \u2593\u2593 \u2593\u2593 \u2593\u2593  \u2593\u2593 \u2593\u2593 \u2593\u2593      \u2593\u2593      \u2593\u2593   \u2593\u2593 "
+    - " \u2588\u2588\u2588\u2588\u2588\u2588  \u2588\u2588   \u2588\u2588  \u2588\u2588\u2588\u2588\u2588\u2588 \u2588\u2588   \u2588\u2588     \u2588\u2588\u2588\u2588\u2588\u2588\u2588 \u2588\u2588   \u2588\u2588\u2588\u2588  \u2588\u2588\u2588\u2588\u2588\u2588  \u2588\u2588 \u2588\u2588   \u2588\u2588\u2588\u2588 \u2588\u2588\u2588\u2588\u2588\u2588\u2588 \u2588\u2588\u2588\u2588\u2588\u2588\u2588 \u2588\u2588   \u2588\u2588 "
+
+ros:
+  domain_id: 0
+  stale_warn_s: 3.0
+  stale_lost_s: 10.0
+
+display:
+  refresh_hz: 2.0
+
+# -----------------------------------------------------------------------------
+# Topics — add one entry per ROS2 topic you want to monitor.
+# key:   short identifier used in panel row definitions below
+# topic: full ROS2 topic name
+# All messages must be std_msgs/String containing JSON.
+# -----------------------------------------------------------------------------
+topics:
+  - key: "thruster_port"
+    topic: "/orca/thruster/port"
+  - key: "thruster_stbd"
+    topic: "/orca/thruster/stbd"
+  - key: "battery"
+    topic: "/orca/battery"
+  - key: "nav_position"
+    topic: "/orca/nav/position"
+  - key: "nav_heading"
+    topic: "/orca/nav/heading"
+  - key: "nav_velocity"
+    topic: "/orca/nav/velocity"
+  - key: "nav_accuracy"
+    topic: "/orca/nav/accuracy"
+  - key: "heartbeat"
+    topic: "/orca/heartbeat"
+  - key: "drive_cmd"
+    topic: "/orca/drive_cmd"
+
+# -----------------------------------------------------------------------------
+# Panels — define what appears in the left and right columns.
+#
+# Each panel has:
+#   title:        section heading
+#   label_width:  (optional) column width for labels, default 18
+#   rows:         list of fields to display
+#
+# Each row has:
+#   label:        display label
+#   topic:        key from the topics list above
+#   field:        dot-notation path into the JSON (e.g. "motor0.speed_rpm")
+#                 leave blank to display the raw message string
+#   fmt:          Python format string for numeric values (e.g. "{:.2f}")
+#   unit:         string appended after value (e.g. "V", "A", "m/s")
+#   scale:        multiply raw value by this before formatting (e.g. 1e-7 for GPS)
+#
+# Threshold colouring (all optional, can mix):
+#   warn_above / err_above:   value >= threshold → yellow / red
+#   warn_below / err_below:   value <= threshold → yellow / red
+#   ok_values:    list of strings — value not in list → red (good for flags)
+#   err_values:   list of strings — value in list → red
+#   bold_on_err:  true → bold text when red
+# -----------------------------------------------------------------------------
+panels:
+  left:
+    - title: "THRUSTERS"
+      label_width: 16
+      rows:
+        - label: "Port throttle"
+          topic: "thruster_port"
+          field: "throttle_pct"
+          unit: "%"
+          fmt: "{:.1f}"
+          warn_above: 80.0
+          err_above: 95.0
+        - label: "Port current"
+          topic: "thruster_port"
+          field: "current_a"
+          unit: "A"
+          fmt: "{:.2f}"
+          warn_above: 15.0
+          err_above: 20.0
+        - label: "Port temp"
+          topic: "thruster_port"
+          field: "temp_c"
+          unit: "°C"
+          fmt: "{:.1f}"
+          warn_above: 55.0
+          err_above: 70.0
+        - label: "Stbd throttle"
+          topic: "thruster_stbd"
+          field: "throttle_pct"
+          unit: "%"
+          fmt: "{:.1f}"
+          warn_above: 80.0
+          err_above: 95.0
+        - label: "Stbd current"
+          topic: "thruster_stbd"
+          field: "current_a"
+          unit: "A"
+          fmt: "{:.2f}"
+          warn_above: 15.0
+          err_above: 20.0
+        - label: "Stbd temp"
+          topic: "thruster_stbd"
+          field: "temp_c"
+          unit: "°C"
+          fmt: "{:.1f}"
+          warn_above: 55.0
+          err_above: 70.0
+
+    - title: "BATTERY / POWER"
+      label_width: 16
+      rows:
+        - label: "Voltage"
+          topic: "battery"
+          field: "voltage_v"
+          unit: "V"
+          fmt: "{:.2f}"
+          warn_below: 14.0
+          err_below: 12.0
+        - label: "Current"
+          topic: "battery"
+          field: "current_a"
+          unit: "A"
+          fmt: "{:.2f}"
+        - label: "Power"
+          topic: "battery"
+          field: "power_w"
+          unit: "W"
+          fmt: "{:.1f}"
+
+    - title: "DRIVE CMD"
+      label_width: 16
+      rows:
+        - label: "Linear"
+          topic: "drive_cmd"
+          field: "linear"
+          fmt: "{:.3f}"
+        - label: "Angular"
+          topic: "drive_cmd"
+          field: "angular"
+          fmt: "{:.3f}"
+        - label: "Source"
+          topic: "drive_cmd"
+          field: "source"
+
+  right:
+    - title: "GPS / NAV"
+      label_width: 16
+      rows:
+        - label: "Latitude"
+          topic: "nav_position"
+          field: "latitude"
+          unit: "°"
+          fmt: "{:+.7f}"
+          scale: 1.0e-7
+        - label: "Longitude"
+          topic: "nav_position"
+          field: "longitude"
+          unit: "°"
+          fmt: "{:+.7f}"
+          scale: 1.0e-7
+        - label: "Altitude"
+          topic: "nav_heading"
+          field: "altitude_dm"
+          unit: "m"
+          fmt: "{:.1f}"
+          scale: 0.1
+        - label: "Heading"
+          topic: "nav_heading"
+          field: "heading"
+          unit: "°"
+          fmt: "{:.2f}"
+        - label: "Fix type"
+          topic: "nav_heading"
+          field: "fix_type"
+          # 0=NO FIX 1=DEAD RECK 2=2D 3=3D 4=GNSS+DR 5=TIME
+          warn_below: 2
+          err_below: 1
+        - label: "RTK status"
+          topic: "nav_heading"
+          field: "rtk_status"
+          # 0=NONE 1=FLOAT 2=FIXED
+        - label: "Satellites"
+          topic: "nav_heading"
+          field: "satellites"
+          warn_below: 5
+          err_below: 3
+        - label: "Speed"
+          topic: "nav_velocity"
+          field: "speed_mps"
+          unit: "m/s"
+          fmt: "{:.3f}"
+        - label: "Course"
+          topic: "nav_velocity"
+          field: "course_deg"
+          unit: "°"
+          fmt: "{:.2f}"
+        - label: "H accuracy"
+          topic: "nav_accuracy"
+          field: "h_accuracy_m"
+          unit: "m"
+          fmt: "{:.4f}"
+        - label: "Hdg accuracy"
+          topic: "nav_accuracy"
+          field: "heading_accuracy_deg"
+          unit: "°"
+          fmt: "{:.4f}"
+
+    - title: "HEARTBEAT"
+      label_width: 16
+      rows:
+        - label: "Node ID"
+          topic: "heartbeat"
+          field: "node_id"
+        - label: "Status"
+          topic: "heartbeat"
+          field: "status"
+        - label: "Error code"
+          topic: "heartbeat"
+          field: "error_code"
+          ok_values: ["0x00", "0", 0]
+          bold_on_err: true
+        - label: "Uptime"
+          topic: "heartbeat"
+          field: "uptime_s"
+          unit: "s"

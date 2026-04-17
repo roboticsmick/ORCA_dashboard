@@ -1,0 +1,300 @@
+# =============================================================================
+# ORCA UGV — Dashboard Config
+#
+# Robot: Unmanned Ground Vehicle — 4-wheel drive (FL/FR/RL/RR motors via CAN)
+# Motor topics carry motor0 and motor1 per message:
+#   /orca/motor_status_a  →  motor0 = FL,  motor1 = FR
+#   /orca/motor_status_b  →  motor0 = RL,  motor1 = RR
+# =============================================================================
+
+robot:
+  name: "ORCA UGV"
+  subtitle: "Open Research Control Architecture  —  Unmanned Ground Vehicle"
+  ascii_art:
+    - " \u2588\u2588\u2588\u2588\u2588\u2557 \u2588\u2588\u2588\u2588\u2588\u2588\u2557  \u2588\u2588\u2588\u2588\u2588\u2557     \u2588\u2588\u2557   \u2588\u2588\u2557 \u2588\u2588\u2588\u2588\u2588\u2588\u2557 \u2588\u2588\u2557   \u2588\u2588\u2557"
+    - "\u2588\u2588\u2554\u2550\u2550\u2588\u2588\u2557\u2588\u2588\u2554\u2550\u2550\u2588\u2588\u2557\u2588\u2588\u2554\u2550\u2550\u2588\u2588\u2557    \u2588\u2588\u2551   \u2588\u2588\u2551\u2588\u2588\u2554\u2550\u2550\u2550\u2550\u255d \u2588\u2588\u2551   \u2588\u2588\u2551"
+    - "\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2551\u2588\u2588\u2588\u2588\u2588\u2588\u2554\u255d\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2551    \u2588\u2588\u2551   \u2588\u2588\u2551\u2588\u2588\u2551  \u2588\u2588\u2588\u2557\u2588\u2588\u2551   \u2588\u2588\u2551"
+    - "\u2588\u2588\u2554\u2550\u2550\u2588\u2588\u2551\u2588\u2588\u2554\u2550\u2550\u2588\u2588\u2557\u2588\u2588\u2554\u2550\u2550\u2588\u2588\u2551    \u2588\u2588\u2551   \u2588\u2588\u2551\u2588\u2588\u2551   \u2588\u2588\u2551\u255a\u2588\u2588\u2557 \u2588\u2588\u2554\u255d"
+    - "\u2588\u2588\u2551  \u2588\u2588\u2551\u2588\u2588\u2588\u2588\u2588\u2588\u2554\u255d\u2588\u2588\u2551  \u2588\u2588\u2551    \u255a\u2588\u2588\u2588\u2588\u2588\u2588\u2554\u255d\u255a\u2588\u2588\u2588\u2588\u2588\u2588\u2554\u255d \u255a\u2588\u2588\u2588\u2588\u2554\u255d "
+    - "\u255a\u2550\u255d  \u255a\u2550\u255d\u255a\u2550\u2550\u2550\u2550\u2550\u255d \u255a\u2550\u255d  \u255a\u2550\u255d     \u255a\u2550\u2550\u2550\u2550\u2550\u255d  \u255a\u2550\u2550\u2550\u2550\u2550\u255d   \u255a\u2550\u2550\u2550\u255d  "
+    - " \u2593\u2593\u2593\u2593\u2593\u2593\u2593\u2593\u2593\u2593\u2593\u2593\u2593\u2593\u2593\u2593\u2593\u2593\u2593\u2593\u2593\u2593\u2593\u2593\u2593\u2593\u2593\u2593\u2593\u2593\u2593\u2593\u2593\u2593\u2593\u2593\u2593\u2593\u2593\u2593\u2593\u2593\u2593\u2593\u2593\u2593\u2593\u2593\u2593\u2593\u2593\u2593\u2593\u2593\u2593\u2593\u2593\u2593\u2593 "
+
+ros:
+  domain_id: 0
+  stale_warn_s: 3.0
+  stale_lost_s: 10.0
+
+display:
+  refresh_hz: 1.0
+
+# -----------------------------------------------------------------------------
+# Topics — one entry per ROS2 topic to monitor.
+# key:   short identifier used in panel row definitions below.
+# topic: full ROS2 topic name.
+# All messages must be std_msgs/String containing JSON.
+# -----------------------------------------------------------------------------
+topics:
+  - key: "motor_a"
+    topic: "/orca/motor_status_a"
+  - key: "motor_b"
+    topic: "/orca/motor_status_b"
+  - key: "motor_aux"
+    topic: "/orca/motor_aux"
+  - key: "nav_position"
+    topic: "/orca/nav/position"
+  - key: "nav_heading"
+    topic: "/orca/nav/heading"
+  - key: "nav_velocity"
+    topic: "/orca/nav/velocity"
+  - key: "nav_accuracy"
+    topic: "/orca/nav/accuracy"
+  - key: "heartbeat"
+    topic: "/orca/heartbeat"
+  - key: "drive_cmd"
+    topic: "/orca/drive_cmd"
+
+# -----------------------------------------------------------------------------
+# Panels — defines what is displayed in left and right columns.
+#
+# Each panel:
+#   title:        section heading
+#   label_width:  (optional) label column width, default 18
+#   rows:         list of field rows
+#
+# Each row:
+#   label:        display name
+#   topic:        key from topics list
+#   field:        dot-notation path into JSON (e.g. "motor0.speed_rpm")
+#                 omit to display the raw message string
+#   fmt:          Python format string for numeric values  e.g. "{:.2f}"
+#   unit:         string appended after value  e.g. "V", "A", "m/s"
+#   scale:        multiply raw value by this before formatting  e.g. 1e-7 for GPS int coords
+#
+# Threshold colouring (all optional):
+#   warn_above / err_above:   value >= threshold → yellow / red
+#   warn_below / err_below:   value <= threshold → yellow / red
+#   ok_values:   list — value not in list → red  (use for flags/codes)
+#   err_values:  list — value in list → red
+#   bold_on_err: true → bold when red
+# -----------------------------------------------------------------------------
+panels:
+  left:
+    - title: "MOTORS  (FL / FR)"
+      label_width: 14
+      rows:
+        - label: "FL speed"
+          topic: "motor_a"
+          field: "motor0.speed_rpm"
+          unit: "RPM"
+          fmt: "{:.0f}"
+        - label: "FL current"
+          topic: "motor_a"
+          field: "motor0.current_a"
+          unit: "A"
+          fmt: "{:.1f}"
+          warn_above: 10.0
+          err_above: 15.0
+        - label: "FL temp"
+          topic: "motor_a"
+          field: "motor0.temp_c"
+          unit: "°C"
+          fmt: "{:.0f}"
+          warn_above: 60.0
+          err_above: 75.0
+        - label: "FL fault"
+          topic: "motor_a"
+          field: "motor0.fault_flags"
+          ok_values: ["0x00", "0"]
+          bold_on_err: true
+        - label: "FR speed"
+          topic: "motor_a"
+          field: "motor1.speed_rpm"
+          unit: "RPM"
+          fmt: "{:.0f}"
+        - label: "FR current"
+          topic: "motor_a"
+          field: "motor1.current_a"
+          unit: "A"
+          fmt: "{:.1f}"
+          warn_above: 10.0
+          err_above: 15.0
+        - label: "FR temp"
+          topic: "motor_a"
+          field: "motor1.temp_c"
+          unit: "°C"
+          fmt: "{:.0f}"
+          warn_above: 60.0
+          err_above: 75.0
+        - label: "FR fault"
+          topic: "motor_a"
+          field: "motor1.fault_flags"
+          ok_values: ["0x00", "0"]
+          bold_on_err: true
+
+    - title: "MOTORS  (RL / RR)"
+      label_width: 14
+      rows:
+        - label: "RL speed"
+          topic: "motor_b"
+          field: "motor0.speed_rpm"
+          unit: "RPM"
+          fmt: "{:.0f}"
+        - label: "RL current"
+          topic: "motor_b"
+          field: "motor0.current_a"
+          unit: "A"
+          fmt: "{:.1f}"
+          warn_above: 10.0
+          err_above: 15.0
+        - label: "RL temp"
+          topic: "motor_b"
+          field: "motor0.temp_c"
+          unit: "°C"
+          fmt: "{:.0f}"
+          warn_above: 60.0
+          err_above: 75.0
+        - label: "RL fault"
+          topic: "motor_b"
+          field: "motor0.fault_flags"
+          ok_values: ["0x00", "0"]
+          bold_on_err: true
+        - label: "RR speed"
+          topic: "motor_b"
+          field: "motor1.speed_rpm"
+          unit: "RPM"
+          fmt: "{:.0f}"
+        - label: "RR current"
+          topic: "motor_b"
+          field: "motor1.current_a"
+          unit: "A"
+          fmt: "{:.1f}"
+          warn_above: 10.0
+          err_above: 15.0
+        - label: "RR temp"
+          topic: "motor_b"
+          field: "motor1.temp_c"
+          unit: "°C"
+          fmt: "{:.0f}"
+          warn_above: 60.0
+          err_above: 75.0
+        - label: "RR fault"
+          topic: "motor_b"
+          field: "motor1.fault_flags"
+          ok_values: ["0x00", "0"]
+          bold_on_err: true
+
+    - title: "AUX MOTOR / POWER"
+      label_width: 14
+      rows:
+        - label: "Voltage"
+          topic: "motor_aux"
+          field: "voltage_v"
+          unit: "V"
+          fmt: "{:.1f}"
+          warn_below: 16.0
+          err_below: 14.0
+        - label: "Throttle"
+          topic: "motor_aux"
+          field: "throttle_pct"
+          unit: "%"
+          fmt: "{:.1f}"
+        - label: "Power"
+          topic: "motor_aux"
+          field: "power_w"
+          unit: "W"
+          fmt: "{:.1f}"
+
+    - title: "DRIVE CMD"
+      label_width: 14
+      rows:
+        - label: "Linear"
+          topic: "drive_cmd"
+          field: "linear"
+          fmt: "{:.3f}"
+        - label: "Angular"
+          topic: "drive_cmd"
+          field: "angular"
+          fmt: "{:.3f}"
+        - label: "Source"
+          topic: "drive_cmd"
+          field: "source"
+
+    - title: "HEARTBEAT"
+      label_width: 14
+      rows:
+        - label: "Node"
+          topic: "heartbeat"
+          field: "node_id"
+        - label: "Status"
+          topic: "heartbeat"
+          field: "status"
+        - label: "Error"
+          topic: "heartbeat"
+          field: "error_code"
+          ok_values: ["0x00", "0"]
+          bold_on_err: true
+        - label: "Uptime"
+          topic: "heartbeat"
+          field: "uptime_s"
+          unit: "s"
+
+  right:
+    - title: "GPS / NAV"
+      label_width: 16
+      rows:
+        - label: "Latitude"
+          topic: "nav_position"
+          field: "latitude"
+          unit: "°"
+          fmt: "{:+.7f}"
+          scale: 1.0e-7
+        - label: "Longitude"
+          topic: "nav_position"
+          field: "longitude"
+          unit: "°"
+          fmt: "{:+.7f}"
+          scale: 1.0e-7
+        - label: "Altitude"
+          topic: "nav_heading"
+          field: "altitude_dm"
+          unit: "m"
+          fmt: "{:.1f}"
+          scale: 0.1
+        - label: "Heading"
+          topic: "nav_heading"
+          field: "heading"
+          unit: "°"
+          fmt: "{:.2f}"
+        - label: "Fix type"
+          topic: "nav_heading"
+          field: "fix_type"
+          warn_below: 2
+          err_below: 1
+        - label: "RTK status"
+          topic: "nav_heading"
+          field: "rtk_status"
+        - label: "Satellites"
+          topic: "nav_heading"
+          field: "satellites"
+          warn_below: 5
+          err_below: 3
+        - label: "Speed"
+          topic: "nav_velocity"
+          field: "speed_mps"
+          unit: "m/s"
+          fmt: "{:.3f}"
+        - label: "Course"
+          topic: "nav_velocity"
+          field: "course_deg"
+          unit: "°"
+          fmt: "{:.2f}"
+        - label: "H accuracy"
+          topic: "nav_accuracy"
+          field: "h_accuracy_m"
+          unit: "m"
+          fmt: "{:.4f}"
+        - label: "Hdg accuracy"
+          topic: "nav_accuracy"
+          field: "heading_accuracy_deg"
+          unit: "°"
+          fmt: "{:.4f}"
