@@ -1,4 +1,4 @@
-# ORCA Dashboard
+# ORCA ROS2 Dashboard
 
 A generic, config-driven terminal dashboard for ROS2 robots. Displays live topic
 data, message rates, and node status in a split-panel curses interface — similar
